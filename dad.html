@@ -1,0 +1,335 @@
+<section class="seller-section">
+    <h3 style="margin:0 0 10px 0">📢 أضف منتجك</h3>
+    <div class="input-group">
+        <input type="text" id="nameInp" placeholder="اسم المنتج">
+        <input type="number" id="priceInp" placeholder="السعر">
+        <input type="text" id="phoneInp" placeholder="رقم واتساب البائع">
+        <input type="text" id="imgInp" placeholder="رابط الصورة (اختياري)">
+        <button class="buy-now" style="background:var(--main-orange); border:none" onclick="addProduct()">نشر</button>
+    </div>
+</section>
+
+<div class="products-grid" id="grid"></div>
+
+<div id="modal" class="modal">
+    <div class="modal-box">
+        <h4>تأكيد الطلب</h4>
+        <input type="text" id="buyerName" placeholder="اكتب اسمك">
+        <button class="buy-now" onclick="confirmOrder()">طلب عبر واتساب</button>
+        <p onclick="closeModal()" style="color:gray; cursor:pointer; margin-top:15px; font-size:14px">إلغاء</p>
+    </div>
+</div>
+
+<script>
+    let tempPhone = "", tempItem = "";
+    window.onload = load;
+
+    function addProduct() {
+        const n = document.getElementById('nameInp').value, p = document.getElementById('priceInp').value, ph = document.getElementById('phoneInp').value, i = document.getElementById('imgInp').value || 'https://via.placeholder.com/150';
+        if(n && p && ph) {
+            const product = { id: Date.now(), name: n, price: p, img: i, phone: ph };
+            let list = JSON.parse(localStorage.getItem('mall_items') || "[]");
+            list.unshift(product);
+            localStorage.setItem('mall_items', JSON.stringify(list));
+            load();
+            document.getElementById('nameInp').value = ""; document.getElementById('priceInp').value = "";
+        } else { alert("أكمل البيانات"); }
+    }
+
+    function load() { render(JSON.parse(localStorage.getItem('mall_items') || "[]")); }
+
+    function render(data) {
+        document.getElementById('grid').innerHTML = data.map(item => 
+            <div class="product-card">
+                <button class="delete-item" onclick="remove(${item.id})">×</button>
+                <img src="${item.img}">
+                <h4>${item.name}</h4>
+                <div class="price">${item.price} ريال</div>
+                <button class="buy-now" onclick="openModal('${item.name}', '${item.phone}')">شراء</button>
+            </div>
+        ).join('');
+    }
+
+    function search() {
+        const txt = document.getElementById('searchBar').value.toLowerCase();
+        const list = JSON.parse(localStorage.getItem('mall_items') || "[]");
+        render(list.filter(i => i.name.toLowerCase().includes(txt)));
+    }
+
+    function remove(id) {
+        if(confirm("حذف؟")) {
+            let list = JSON.parse(localStorage.getItem('mall_items') || "[]");
+            localStorage.setItem('mall_items', JSON.stringify(list.filter(i => i.id !== id)));
+            load();
+        }
+    }
+
+    function openModal(name, phone) { tempItem = name; tempPhone = phone; document.getElementById('modal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+    function confirmOrder() {
+        const b = document.getElementById('buyerName').value;
+        if(b) {
+            window.open(https://wa.me/${tempPhone}?text=أريد شراء ${tempItem} - أنا ${b}, '_blank');
+            closeModal();
+        }
+    }
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sooq.com | سوق كوم مصر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b35; /* برتقالي */
+            --secondary: #ef4444; /* أحمر خفيف */
+            --bg: #fdfcfb;
+            --glass: rgba(255, 255, 255, 0.85);
+            --voda: #e60000;
+            --insta: #4b2d89;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; transition: 0.3s ease; }
+
+        body { background-color: var(--bg); margin: 0; padding-top: 100px; color: #1e293b; line-height: 1.6; }
+
+        /* الهيدر الزجاجي */
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 15px 8%;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        .hero { text-align: center; margin-bottom: 40px; }
+        .hero h1 { font-size: 2.5rem; color: #334155; margin-bottom: 10px; }
+
+        /* شبكة المنتجات */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(0,0,0,0.03);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(255,107,53,0.1); }
+
+        .seller-badge {
+            font-size: 0.8rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 50px;
+            align-self: flex-start;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .best-price { background: #fffbeb; color: #b45309; font-weight: bold; }
+
+        .img-box {
+            background: #fff5ed;
+            height: 220px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        /* الأسعار والخصم */
+        .price-box { margin: 15px 0; }
+        .old-price { text-decoration: line-through; color: #94a3b8; font-size: 1rem; margin-left: 10px; }
+        .new-price { font-size: 1.8rem; font-weight: 800; color: var(--secondary); }
+        .discount-label {
+            background: var(--secondary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* أزرار الأكشن */
+        .btn-buy {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-buy:hover { background: #128c7e; }
+/* فوتر طرق الدفع المصرية */
+        .egy-payments {
+            margin-top: 60px;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            border: 2px dashed #eee;
+        }
+
+        .payment-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border: 1px solid #eee;
+        }
+
+        .tag.voda { color: var(--voda); border-color: var(--voda); }
+        .tag.insta { color: var(--insta); border-color: var(--insta); }
+        .tag.orange { color: #ff6600; border-color: #ff6600; }
+
+        .whatsapp-float {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--primary); color: white;
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-decoration: none; font-size: 1.5rem;
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="#" class="logo">Sooq.com</a>
+    <div style="font-weight: bold; color: var(--primary);">📍 مصر - الجنيه المصري</div>
+</header>
+
+<div class="container">
+    <div class="hero">
+        <h1>أفضل العروض اليومية</h1>
+        <p>قارن بين الأسعار واشترِ مباشرة من البائع عبر الواتساب</p>
+    </div>
+
+    <div class="products-grid">
+        <div class="product-card">
+            <div class="seller-badge best-price">بواسطة: متجر النسر ✨ (أقل سعر)</div>
+            <div class="img-box">📱</div>
+            <h3>آيفون 15 برو - 128 جيجا</h3>
+            <div class="price-box">
+                <span class="old-price">55,000 ج.م</span>
+                <span class="new-price">48,900 ج.م</span>
+                <span class="discount-label">وفر 11٪</span>
+            </div>
+            <button class="btn-buy" onclick="contactSeller('آيفون 15 برو', '48,900 ج.م', '201000000000', 'متجر النسر')">
+                تواصل مع البائع للشراء 💬
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="seller-badge">بواسطة: كابتن ستور</div>
+            <div class="img-box">🎧</div>
+            <h3>سماعة AirPods Pro 2</h3>
+            <div class="price-box">
+                <span class="old-price">12,000 ج.م</span>
+                <span class="new-price">9,500 ج.م</span>
+                <span class="discount-label">وفر 20٪</span>
+            </div>
+            <button class="btn-buy" onclick="contactSeller('سماعة AirPods Pro 2', '9,500 ج.م', '201200000000', 'كابتن ستور')">
+                تواصل مع البائع للشراء 💬
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="seller-badge">بواسطة: تكنو مصر</div>
+            <div class="img-box">📱</div>
+            <h3>آيفون 15 برو - 128 جيجا</h3>
+            <div class="price-box">
+                <span class="old-price">55,000 ج.م</span>
+                <span class="new-price">51,000 ج.م</span>
+                <span class="discount-label">خصم 7٪</span>
+            </div>
+            <button class="btn-buy" onclick="contactSeller('آيفون 15 برو', '51,000 ج.م', '201500000000', 'تكنو مصر')">
+                تواصل مع البائع للشراء 💬
+            </button>
+        </div>
+    </div>
+
+    <div class="egy-payments">
+        <h3>وسائل الدفع المقبولة في Sooq.com 🇪🇬</h3>
+        <p>بعد تواصلك مع البائع، يمكنك الدفع بسهولة عبر:</p>
+        <div class="payment-tags">
+            <div class="tag voda">فودافون كاش</div>
+            <div class="tag insta">إنستا باي (InstaPay)</div>
+            <div class="tag orange">أورنج كاش</div>
+            <div class="tag voda">اتصالات كاش</div>
+        </div>
+        <p style="font-size: 0.8rem; margin-top: 20px; color: #94a3b8;">* يتم التحويل مباشرة للبائع ولا يتحمل الموقع مسؤولية التحويل.</p>
+    </div>
+</div>
+<a href="#" class="whatsapp-float">❓</a>
+
+<script>
+    function contactSeller(pName, pPrice, pPhone, sName) {
+        const buyerName = prompt("أهلاً بك! يرجى إدخال اسمك للتواصل مع البائع:");
+        
+        if (buyerName) {
+            const msg = مرحباً ${sName}،%0A%0A +
+                        أنا المشتري: *${buyerName}*%0A +
+                        أرغب في شراء: *${pName}*%0A +
+                        السعر المعروض في Sooq.com: *${pPrice}*%0A%0A +
+                        هل يمكنني الحصول على تفاصيل التحويل (فودافون كاش / إنستا باي)؟;
+
+            window.open(https://wa.me/${pPhone}?text=${msg}, '_blank');
+        }
+    }
+</script>
+
+</body>
+</html>
